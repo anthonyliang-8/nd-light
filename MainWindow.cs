@@ -17,6 +17,7 @@ class MainWindow : Form
         Size = new Size(560, 300), BackColor = SystemColors.Window,
     };
     readonly CheckBox notifyCheckBox = new() { AutoSize = true, Text = "Notify me at sign-in when a new driver is out" };
+    readonly Button releaseNotesButton = new() { AutoSize = true, Text = "App release notes" };
     List<Driver> drivers = [];
 
     public MainWindow()
@@ -33,7 +34,7 @@ class MainWindow : Form
 
         // Stack everything top to bottom.
         var layout = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, AutoSize = true, Padding = new Padding(12) };
-        layout.Controls.AddRange([updateButton, gpuLabel, installedLabel, statusLabel, versionRow, detailsLabel, notesBox, notifyCheckBox]);
+        layout.Controls.AddRange([updateButton, gpuLabel, installedLabel, statusLabel, versionRow, detailsLabel, notesBox, notifyCheckBox, releaseNotesButton]);
         Controls.Add(layout);
 
         versionBox.SelectedIndexChanged += (_, _) => ShowDetails(drivers[versionBox.SelectedIndex]);
@@ -43,6 +44,10 @@ class MainWindow : Form
 
         notifyCheckBox.Checked = Notifications.Enabled;
         notifyCheckBox.CheckedChanged += (_, _) => Notifications.Enabled = notifyCheckBox.Checked;
+
+        // Opens this app's GitHub releases page in your browser.
+        releaseNotesButton.Click += (_, _) =>
+            Process.Start(new ProcessStartInfo(Updater.ReleasesPage) { UseShellExecute = true });
     }
 
     // Runs once the window is on screen, so it appears instantly while we check online.
