@@ -3,6 +3,7 @@ using System.Diagnostics;
 // The small window you see when you open the app.
 class MainWindow : Form
 {
+    readonly Button updateButton = new() { AutoSize = true, Visible = false }; // shown when a newer version of this app is out
     readonly Label gpuLabel = new() { AutoSize = true };
     readonly Label installedLabel = new() { AutoSize = true };
     readonly Label statusLabel = new() { AutoSize = true, Text = "Checking for updates…" };
@@ -20,7 +21,7 @@ class MainWindow : Form
 
     public MainWindow()
     {
-        Text = "NVIDIA Driver Reminder";
+        Text = $"NVIDIA Driver Reminder v{Updater.CurrentVersion.ToString(3)}";
         FormBorderStyle = FormBorderStyle.FixedSingle;
         MaximizeBox = false;
         StartPosition = FormStartPosition.CenterScreen;
@@ -32,7 +33,7 @@ class MainWindow : Form
 
         // Stack everything top to bottom.
         var layout = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, AutoSize = true, Padding = new Padding(12) };
-        layout.Controls.AddRange([gpuLabel, installedLabel, statusLabel, versionRow, detailsLabel, notesBox, notifyCheckBox]);
+        layout.Controls.AddRange([updateButton, gpuLabel, installedLabel, statusLabel, versionRow, detailsLabel, notesBox, notifyCheckBox]);
         Controls.Add(layout);
 
         versionBox.SelectedIndexChanged += (_, _) => ShowDetails(drivers[versionBox.SelectedIndex]);
@@ -48,6 +49,7 @@ class MainWindow : Form
     protected override async void OnShown(EventArgs e)
     {
         base.OnShown(e);
+        CheckForAppUpdate();
         try
         {
             var (gpuName, installedVersion) = Nvidia.GetInstalledDriver();
@@ -74,6 +76,25 @@ class MainWindow : Form
         {
             statusLabel.Text = $"Couldn't check for updates: {ex.Message}";
         }
+    }
+
+    // Shows the update button if GitHub has a newer version of this app. If the check fails, it just stays hidden.
+    async void CheckForAppUpdate()
+    {
+        try
+        {
+            if (await Updater.GetNewerRelease() is not Release release) return;
+            updateButton.Text = $"App update available (v{release.Version.ToString(3)}): click to install";
+            updateButton.Click += async (_, _) =>
+            {
+                updateButton.Enabled = false;
+                updateButton.Text = "Downloading update…";
+                try { await Updater.Install(release); }
+                catch (Exception ex) { updateButton.Text = $"Update failed: {ex.Message}"; }
+            };
+            updateButton.Visible = true;
+        }
+        catch { }
     }
 
     void ShowDetails(Driver driver)

@@ -3,6 +3,8 @@ static class Program
     [STAThread] // WinForms windows need this
     static void Main(string[] args)
     {
+        _ = Updater.DeleteOldExe(); // leftover from a self-update, if any
+
         // Windows starts us with "--quiet" at sign-in (if notifications are on): check without opening the window.
         if (args.Contains("--quiet"))
         {

@@ -8,9 +8,13 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <!-- Publish as a single .exe (uses the .NET runtime already on your PC). -->
+    <!-- The app's version. Raise it for each release; the GitHub release tag must match (e.g. v1.0.1). -->
+    <Version>1.0.0</Version>
+    <!-- Publish as a single .exe with .NET bundled inside, so it runs on any PC without installing anything. -->
     <PublishSingleFile>true</PublishSingleFile>
-    <SelfContained>false</SelfContained>
+    <SelfContained>true</SelfContained>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <DebugType>none</DebugType>
   </PropertyGroup>
