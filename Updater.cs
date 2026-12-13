@@ -9,6 +9,7 @@ static class Updater
     // The GitHub repo (owner/name) where new versions are published as releases with the .exe attached.
     const string Repo = "anthonyliang-8/nd-light";
     static readonly HttpClient http = new() { DefaultRequestHeaders = { { "User-Agent", "NvidiaDriverReminder" } } }; // GitHub requires one
+    public static string ReleasesPage => $"https://github.com/{Repo}/releases"; // every version, with its notes
     static string ExePath => Environment.ProcessPath!;
     static string OldExePath => ExePath + ".old";
 
